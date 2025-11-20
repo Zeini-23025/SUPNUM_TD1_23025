@@ -1,6 +1,5 @@
 package com.example.monitoring.service.impl;
 
-import com.example.monitoring.dto.*;
 import com.example.monitoring.entity.ServerEntity;
 import com.example.monitoring.repository.ServerRepository;
 import com.example.monitoring.service.ServerService;
@@ -10,7 +9,6 @@ import org.springframework.stereotype.Service;
 
 import java.time.Instant;
 import java.util.List;
-import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -19,43 +17,30 @@ public class ServerServiceImpl implements ServerService {
 
     private final ServerRepository repo;
 
-    private ServerResponse toDto(ServerEntity e){
-        return ServerResponse.builder()
-                .id(e.getId())
-                .name(e.getName())
-                .ipAddress(e.getIpAddress())
-                .running(e.isRunning())
-                .createdAt(e.getCreatedAt())
-                .updatedAt(e.getUpdatedAt())
-                .build();
-    }
-
     @Override
-    public ServerResponse createServer(CreateServerRequest req) {
-        repo.findByName(req.getName()).ifPresent(s -> { throw new IllegalArgumentException("Name exists"); });
+    public ServerEntity createServer(String name, String ipAddress) {
+        repo.findByName(name).ifPresent(s -> { throw new IllegalArgumentException("Name exists"); });
         ServerEntity e = ServerEntity.builder()
-                .name(req.getName())
-                .ipAddress(req.getIpAddress())
+                .name(name)
+                .ipAddress(ipAddress)
                 .running(false)
                 .createdAt(Instant.now())
                 .build();
-        repo.save(e);
-        return toDto(e);
+        return repo.save(e);
     }
 
     @Override
-    public List<ServerResponse> listServers() {
-        return repo.findAll().stream().map(this::toDto).collect(Collectors.toList());
+    public List<ServerEntity> getAllServers() {
+        return repo.findAll();
     }
 
     @Override
-    public ServerResponse renameServer(Long id, RenameServerRequest req) {
+    public ServerEntity renameServer(Long id, String newName) {
         ServerEntity e = repo.findById(id).orElseThrow(() -> new IllegalArgumentException("Not found"));
-        repo.findByName(req.getNewName()).filter(s -> !s.getId().equals(id)).ifPresent(s -> { throw new IllegalArgumentException("Name used"); });
-        e.setName(req.getNewName());
+        repo.findByName(newName).filter(s -> !s.getId().equals(id)).ifPresent(s -> { throw new IllegalArgumentException("Name used"); });
+        e.setName(newName);
         e.setUpdatedAt(Instant.now());
-        repo.save(e);
-        return toDto(e);
+        return repo.save(e);
     }
 
     @Override
@@ -64,25 +49,25 @@ public class ServerServiceImpl implements ServerService {
     }
 
     @Override
-    public ServerResponse startServer(Long id) {
+    public ServerEntity startServer(Long id) {
         ServerEntity e = repo.findById(id).orElseThrow(() -> new IllegalArgumentException("Not found"));
         if(!e.isRunning()){
             e.setRunning(true);
             e.setUpdatedAt(Instant.now());
             repo.save(e);
         }
-        return toDto(e);
+        return e;
     }
 
     @Override
-    public ServerResponse stopServer(Long id) {
+    public ServerEntity stopServer(Long id) {
         ServerEntity e = repo.findById(id).orElseThrow(() -> new IllegalArgumentException("Not found"));
         if(e.isRunning()){
             e.setRunning(false);
             e.setUpdatedAt(Instant.now());
             repo.save(e);
         }
-        return toDto(e);
+        return e;
     }
 
     @Override

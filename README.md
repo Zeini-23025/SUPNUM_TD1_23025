@@ -1,10 +1,10 @@
-# 📋 README - API REST de Monitoring de Serveurs
+# 📋 README - API SOAP de Monitoring de Serveurs
 
 ## 📖 Description du Projet
 
-Cette API REST permet de gérer et monitorer un ensemble de serveurs via des opérations CRUD complètes. Le projet a été développé avec Spring Boot et utilise une base de données H2 en mémoire.
+Cette API SOAP permet de gérer et monitorer un ensemble de serveurs via des opérations standardisées. Le projet a été développé avec Spring Boot et utilise une base de données H2 en mémoire.
 
-**Branche de développement :** `rest`
+**Branche de développement :** `SOAP`
 
 ---
 
@@ -12,21 +12,11 @@ Cette API REST permet de gérer et monitorer un ensemble de serveurs via des op�
 
 ### 🔧 Stack Technique
 
-- **Spring Web** - Framework REST
+- **Spring Web Services** - Framework SOAP
 - **Spring Data JPA** - Persistence des données
 - **Lombok** - Réduction du code boilerplate
-- **Spring Validation** - Validation des données
 - **H2 Database** - Base de données en mémoire
-- **Swagger/OpenAPI** - Documentation interactive
-
-### 🗂️ Modèle de Données
-
-**ServerEntity** comprend les attributs suivants :
-- `id` - Identifiant unique
-- `name` - Nom du serveur
-- `status` - État (démarré/arrêté)
-- `ipAddress` - Adresse IP
-- `createdAt` - Date de création
+- **WSDL** - Contrat de service
 
 ### ⚙️ Services Disponibles
 
@@ -40,20 +30,6 @@ Cette API REST permet de gérer et monitorer un ensemble de serveurs via des op�
 
 ---
 
-## 🌐 Endpoints de l'API
-
-| Méthode HTTP | Endpoint | Description |
-|--------------|----------|-------------|
-| `POST` | `/servers` | Créer un nouveau serveur |
-| `GET` | `/servers` | Récupérer la liste complète des serveurs |
-| `PUT` | `/servers/{id}/rename` | Renommer un serveur existant |
-| `GET` | `/servers/{id}/status` | Obtenir le statut d'un serveur |
-| `PUT` | `/servers/{id}/start` | Démarrer un serveur |
-| `PUT` | `/servers/{id}/stop` | Arrêter un serveur |
-| `DELETE` | `/servers/{id}` | Supprimer un serveur (si arrêté) |
-
----
-
 ## 📁 Architecture du Projet
 
 ```
@@ -61,13 +37,11 @@ src/main/java/com/example/monitoring/
 │
 ├── MonitoringApplication.java          # Point d'entrée Spring Boot
 │
-├── controller/
-│   └── ServerController.java           # Endpoints REST
+├── config/
+│   └── WebServiceConfig.java           # Configuration du service web SOAP
 │
-├── dto/
-│   ├── CreateServerRequest.java        # Requête de création
-│   ├── RenameServerRequest.java        # Requête de renommage
-│   └── ServerResponse.java             # Réponse standardisée
+├── controller/
+│   └── ServerEndpoint.java             # Endpoint SOAP
 │
 ├── entity/
 │   └── ServerEntity.java               # Entité JPA (table servers)
@@ -80,30 +54,9 @@ src/main/java/com/example/monitoring/
 │   └── impl/
 │       └── ServerServiceImpl.java      # Implémentation métier
 │
+└── soap/                                 # Classes générées par JAXB
+    ├── ...
 ```
-
-### 📝 Explication des Composants
-
-- **Controller** : Gère les requêtes HTTP et délègue au service
-- **DTO** : Objets de transfert pour sécuriser les échanges
-- **Entity** : Mapping objet-relationnel avec la base de données
-- **Repository** : Abstraction d'accès aux données
-- **Service** : Logique métier (ex: validation avant suppression)
-
----
-
-## 🗄️ Configuration Base de Données
-
-**Fichier :** `src/main/resources/application.properties`
-
-```properties
-spring.datasource.url=jdbc:h2:mem:testdb
-spring.datasource.driverClassName=org.h2.Driver
-spring.jpa.hibernate.ddl-auto=update
-spring.jpa.show-sql=true
-```
-
-**Console H2** : `http://localhost:8080/h2-console`
 
 ---
 
@@ -111,7 +64,7 @@ spring.jpa.show-sql=true
 
 ### Prérequis
 
-- Java 17+
+- Java 21+
 - Maven 3.6+
 - Git
 
@@ -124,68 +77,73 @@ git clone https://github.com/zeini-23025/SUPNUM_TD1_23025.git
 # 2. Accéder au répertoire
 cd SUPNUM_TD1_23025
 
-# 3. Basculer sur la branche rest
-git checkout rest
+# 3. Basculer sur la branche SOAP
+git checkout SOAP
 
 # 4. Lancer l'application
 mvn spring-boot:run
 ```
 
-### URLs d'Accès
-
-- **API REST** : `http://localhost:8080`
-- **Swagger UI** : `http://localhost:8080/swagger-ui.html`
-- **Console H2** : `http://localhost:8080/h2-console`
-
 ---
 
-## 📚 Documentation Interactive
+## 🧪 Comment Tester l'API SOAP
 
-Swagger fournit une interface interactive pour tester tous les endpoints directement depuis votre navigateur :
+L'API SOAP expose un contrat WSDL qui décrit toutes les opérations disponibles. Vous pouvez utiliser un client SOAP comme **SoapUI** ou **Postman** pour envoyer des requêtes.
 
-👉 **[http://localhost:8080/swagger-ui.html](http://localhost:8080/swagger-ui.html)**
+### 📍 URLs Clés
 
----
+- **WSDL (contrat de service)** : `http://localhost:8080/ws/servers.wsdl`
+- **Endpoint du service** : `http://localhost:8080/ws`
+- **Console H2 (base de données)** : `http://localhost:8080/h2-console`
 
-## 🧪 Exemples d'Utilisation
+### 🛠️ Tester avec un Client SOAP (Exemple avec SoapUI)
 
-### Créer un serveur
+1.  **Créez un nouveau projet SOAP** dans SoapUI.
+2.  **Importez le WSDL** en utilisant l'URL : `http://localhost:8080/ws/servers.wsdl`.
+3.  SoapUI générera automatiquement des exemples de requêtes pour toutes les opérations (createServer, listServers, etc.).
+4.  Modifiez les requêtes et envoyez-les à l'endpoint `http://localhost:8080/ws`.
 
-```bash
-curl -X POST http://localhost:8080/servers \
-  -H "Content-Type: application/json" \
-  -d '{"name":"Server01","ipAddress":"192.168.1.10"}'
+### 📄 Exemples de Requêtes SOAP
+
+Voici des exemples de corps de requête que vous pouvez utiliser.
+
+#### Créer un serveur
+
+```xml
+<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:mon="http://example.com/monitoring">
+   <soapenv:Header/>
+   <soapenv:Body>
+      <mon:createServerRequest>
+         <mon:name>MonNouveauServeur</mon:name>
+         <mon:ipAddress>192.168.1.100</mon:ipAddress>
+      </mon:createServerRequest>
+   </soapenv:Body>
+</soapenv:Envelope>
 ```
 
-### Lister tous les serveurs
+#### Lister tous les serveurs
 
-```bash
-curl http://localhost:8080/servers
+```xml
+<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:mon="http://example.com/monitoring">
+   <soapenv:Header/>
+   <soapenv:Body>
+      <mon:listServersRequest/>
+   </soapenv:Body>
+</soapenv:Envelope>
 ```
 
-### Démarrer un serveur
+#### Démarrer un serveur (avec l'ID 1)
 
-```bash
-curl -X PUT http://localhost:8080/servers/1/start
+```xml
+<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:mon="http://example.com/monitoring">
+   <soapenv:Header/>
+   <soapenv:Body>
+      <mon:startServerRequest>
+         <mon:id>1</mon:id>
+      </mon:startServerRequest>
+   </soapenv:Body>
+</soapenv:Envelope>
 ```
-
-### Supprimer un serveur
-
-```bash
-curl -X DELETE http://localhost:8080/servers/1
-```
-
----
-
-## 🛡️ Gestion des Erreurs
-
-L'API retourne des codes HTTP standards :
-
-- **200 OK** - Opération réussie
-- **201 Created** - Ressource créée
-- **400 Bad Request** - Données invalides
-- **404 Not Found** - Serveur introuvable
-- **409 Conflict** - Impossible de supprimer un serveur démarré
 
 ---
 

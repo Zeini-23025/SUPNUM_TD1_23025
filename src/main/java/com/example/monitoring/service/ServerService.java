@@ -1,13 +1,14 @@
 package com.example.monitoring.service;
-import com.example.monitoring.dto.*;
+
+import com.example.monitoring.entity.ServerEntity;
 import java.util.List;
 
 public interface ServerService {
-    ServerResponse createServer(CreateServerRequest req);
-    List<ServerResponse> listServers();
-    ServerResponse renameServer(Long id, RenameServerRequest req);
+    ServerEntity createServer(String name, String ipAddress);
+    List<ServerEntity> getAllServers();
+    ServerEntity renameServer(Long id, String newName);
     boolean getStatus(Long id);
-    ServerResponse startServer(Long id);
-    ServerResponse stopServer(Long id);
+    ServerEntity startServer(Long id);
+    ServerEntity stopServer(Long id);
     void deleteServer(Long id);
 }

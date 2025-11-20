@@ -1,0 +1,18 @@
+package com.example.monitoring.soap;
+
+import jakarta.xml.bind.annotation.*;
+
+@XmlAccessorType(XmlAccessType.FIELD)
+@XmlType(name = "", propOrder = {"name", "ipAddress"})
+@XmlRootElement(name = "createServerRequest", namespace = "http://example.com/monitoring")
+public class CreateServerRequest {
+
+    private String name;
+    private String ipAddress;
+
+    public String getName() { return name; }
+    public void setName(String name) { this.name = name; }
+
+    public String getIpAddress() { return ipAddress; }
+    public void setIpAddress(String ipAddress) { this.ipAddress = ipAddress; }
+}

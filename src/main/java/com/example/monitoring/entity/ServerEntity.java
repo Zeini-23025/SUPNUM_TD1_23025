@@ -9,20 +9,16 @@ import java.time.Instant;
 @Table(name = "servers")
 @Getter @Setter @NoArgsConstructor @AllArgsConstructor @Builder
 public class ServerEntity {
+
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(nullable = false, unique = true)
+    @Column(unique = true, nullable = false)
     private String name;
-
     @Column(nullable = false)
     private String ipAddress;
+    private boolean running;
 
-    @Column(nullable = false)
-    private boolean running = false;
-
-    @Column(nullable = false, updatable = false)
-    private Instant createdAt = Instant.now();
-
+    private Instant createdAt;
     private Instant updatedAt;
 }
